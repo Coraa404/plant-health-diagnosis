@@ -1,0 +1,11 @@
+[project]
+name = "plantai"
+version = "0.1.0"
+description = "Plant disease detection software."
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
