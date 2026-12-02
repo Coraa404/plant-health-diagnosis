@@ -40,8 +40,10 @@ def fileHash(path: str | Path) -> str:
 
     h = hashlib.md5()
     with open(path, "rb") as f:
+        #Reads files in 1mb chunks so large files never need to be fullt loaded
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
+    # Spot duplicate files, identical bytes mean identical hash
     return h.hexdigest()
 
 
@@ -60,6 +62,8 @@ def makeSplits(root: str | Path, outPath: str | Path, seed: int = 42, valFrac: f
         Returns a dict with keys 'classes', 'train', 'val', 'test, and 'meta' """
 
     outPath = Path(outPath)
+
+    # if split already exists, load it
     if outPath.exists() and not overwrite:
         return loadSplits(outPath)
     if not 0 < valFrac + testFrac < 1:
