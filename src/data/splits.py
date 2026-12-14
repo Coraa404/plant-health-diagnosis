@@ -4,8 +4,6 @@ Image groups are in the file's hash, exact duplicates are kept together
 Splits are written to JSON file, then never reused
 """
 
-from __future__ import annotations
-
 import hashlib
 import json
 import math
@@ -19,7 +17,7 @@ IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
 
 Item = Tuple[str, str]
 
-def scanImageFolder(root: str | Path) -> List[Item]:
+def scanImageFolder(root: str | Path):
     """Scan root and sort"""
 
     root = Path(root)
@@ -35,20 +33,18 @@ def scanImageFolder(root: str | Path) -> List[Item]:
     return items
 
 
-def fileHash(path: str | Path) -> str:
+def fileHash(path: str | Path):
     """MD5 of file contents, used only to group exact duplicates"""
 
     h = hashlib.md5()
     with open(path, "rb") as f:
-        #Reads files in 1mb chunks so large files never need to be fullt loaded
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
-    # Spot duplicate files, identical bytes mean identical hash
     return h.hexdigest()
 
 
 
-def defaultGroupFn(root: Path) -> Callable[[str], str]:
+def defaultGroupFn(root: Path):
     """Group by file hash, exact duplicate files always end up in the same split"""
 
     def group(relPath: str) -> str:
@@ -57,13 +53,11 @@ def defaultGroupFn(root: Path) -> Callable[[str], str]:
     return group
 
 
-def makeSplits(root: str | Path, outPath: str | Path, seed: int = 42, valFrac: float = 0.15, testFrac: float = 0.15, groupFn: Optional[Callable[[str], str]] = None, overwrite: bool= False,) -> Dict:
+def makeSplits(root: str | Path, outPath: str | Path, seed: int = 42, valFrac: float = 0.15, testFrac: float = 0.15, groupFn: Optional[Callable[[str], str]] = None, overwrite: bool= False,):
     """Create or load a grouped split file
         Returns a dict with keys 'classes', 'train', 'val', 'test, and 'meta' """
 
     outPath = Path(outPath)
-
-    # if split already exists, load it
     if outPath.exists() and not overwrite:
         return loadSplits(outPath)
     if not 0 < valFrac + testFrac < 1:
@@ -111,7 +105,7 @@ def makeSplits(root: str | Path, outPath: str | Path, seed: int = 42, valFrac: f
             json.dump(result, f, indent = 1)
         return result
 
-def loadSplits(path: str | Path) -> Dict:
+def loadSplits(path: str | Path):
     with open(path) as f:
         return json.load(f)
 
@@ -138,14 +132,14 @@ def labelFractionSubset(trainItems: Sequence[Sequence[str]], fraction: float, se
     return subset
 
 
-def classCounts(items: Sequence[Sequence[str]]) -> Dict[str, int]:
+def classCounts(items: Sequence[Sequence[str]]):
     counts: Dict[str, int] = defaultdict(int)
     for _, cls in items:
         counts[cls] += 1
     return dict(sorted(counts.items()))
 
 
-def checkNoOverlap(splits: Dict) -> None:
+def checkNoOverlap(splits: Dict):
     """Raiose if any image path appears in more than 1 split"""
     seen: Dict[str, str] = {}
     for name in ("train", "val", "test"):
